@@ -1,5 +1,6 @@
 import pool from "@/lib/db";
 import withAuth from "@/middleware/middleware";
+import { isDemoMode } from "@/lib/demo";
 
 async function handler(req, res) {
     if (req.method !== 'POST') {
@@ -11,6 +12,10 @@ async function handler(req, res) {
 
     if (!title || !description || price === undefined || price === '' || Number.isNaN(numericPrice)) {
         return res.status(400).json({ message: "Не все поля заполнены" });
+    }
+
+    if (isDemoMode()) {
+        return res.status(503).json({ message: "Демо-режим: база данных не подключена, товар не сохранён" });
     }
 
     try {
