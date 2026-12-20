@@ -1,3 +1,0 @@
-
-
-const ModelSchema = new Schema
