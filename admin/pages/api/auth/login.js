@@ -1,5 +1,6 @@
 import pool from "@/lib/db";
 import { comparePasswords, generateToken } from "@/utils/auth";
+import { isDemoMode, checkDemoCredentials } from "@/lib/demo";
 
 export default async function handler(req,res){
     if (req.method !== "POST"){
@@ -9,6 +10,13 @@ export default async function handler(req,res){
 
     if (!username || !password){
         return res.status(400).json({message: "Логин или пароль не заполнены"})
+    }
+
+    if (isDemoMode()){
+        if (!checkDemoCredentials(username, password)){
+            return res.status(401).json({message: "Неверный логин или пароль"});
+        }
+        return res.status(200).json({token: generateToken(0), adminId: 0, demo: true});
     }
 
     try{
